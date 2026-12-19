@@ -7,7 +7,7 @@
   "background_color": "#0b1d18",
   "theme_color": "#102b24",
   "description": "A simple personal dhikr and Tasbih counter.",
-  "icons": "icons": [
+  "icons": [
   {
     "src": "/icons/icon-48.png",
     "sizes": "48x48",
