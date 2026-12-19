@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.dikr_netlifyapp.twa",
+        "sha256_cert_fingerprints": ["26:B2:06:9A:68:ED:DA:E7:10:9B:2F:C2:44:67:38:28:DC:EB:11:D6:3A:E6:66:BE:B4:4F:73:6E:2A:F4:EA:CB"]
+      }
+    }]

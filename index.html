@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b24">
+<meta name="description" content="A simple personal dhikr and Tasbih counter.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Tasbih</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1d18;--panel:#142e26;--panel2:#1b3b30;--gold:#d9bd78;--mint:#9cc9ad;--white:#f6f4eb;--muted:#b7c5bc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3b30 0%,#0b1d18 65%);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:min(100%,520px);padding:env(safe-area-inset-top) 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px}
+header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;margin:0;color:var(--gold)}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.card{background:linear-gradient(145deg,#19372d,#11271f);border:1px solid #315444;border-radius:24px;padding:20px;box-shadow:0 14px 40px #0003}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.tab{border:1px solid #426453;background:#10251e;color:var(--muted);border-radius:14px;padding:10px 4px;font-size:12px;min-height:48px}.tab.active{background:#315b46;color:#fff;border-color:var(--gold)}
+.arabic{text-align:center;font-family:"Noto Naskh Arabic","Amiri",serif;font-size:30px;line-height:1.8;color:var(--gold);margin:8px 0 0}.trans{text-align:center;color:var(--mint);font-size:14px}.count{text-align:center;font-size:76px;font-weight:650;letter-spacing:-3px;font-variant-numeric:tabular-nums;margin:4px 0 0}.target{text-align:center;color:var(--muted);font-size:13px}
+.progress{height:7px;background:#294338;border-radius:99px;overflow:hidden;margin:18px 0 4px}.bar{height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .15s}
+.tap{width:100%;height:168px;border:2px solid #d9bd78;border-radius:50%;background:radial-gradient(circle at 35% 25%,#37694f,#173a2d 68%);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 30px #0005;touch-action:manipulation}.tap:active{transform:scale(.98);background:#416e53}.tap strong{font-size:20px;letter-spacing:1px}.tap span{font-size:12px;color:#d9e6dc}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control,.targetbtn{border:1px solid #426453;background:#18372c;color:var(--white);border-radius:14px;padding:13px;font-size:14px}.control:active,.targetbtn:active{background:#315b46}.targets{display:flex;gap:8px}.targetbtn{flex:1;padding:10px 4px;font-size:13px}.targetbtn.active{border-color:var(--gold);color:var(--gold)}
+.footer{text-align:center;color:#90a99a;font-size:11px;padding-bottom:8px}
+@media(min-height:800px){main{justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>My Tasbih</h1><div class="sub">A quiet moment of remembrance</div></header>
+<section class="card">
+  <div class="tabs" id="dhikrTabs">
+    <button class="tab active" data-key="subhan">SubhanAllah</button>
+    <button class="tab" data-key="hamd">Alhamdulillah</button>
+    <button class="tab" data-key="akbar">Allahu Akbar</button>
+    <button class="tab" data-key="istighfar">Astaghfirullah</button>
+  </div>
+  <div class="arabic" id="arabic">سُبْحَانَ اللَّهِ</div>
+  <div class="trans" id="trans">Glory be to Allah</div>
+  <div class="count" id="count">0</div>
+  <div class="target" id="targetLabel">Target: 33</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="targets" id="targets">
+    <button class="targetbtn active" data-target="33">33</button>
+    <button class="targetbtn" data-target="100">100</button>
+    <button class="targetbtn" data-target="1000">1,000</button>
+  </div>
+</section>
+<button class="tap" id="tap" aria-label="Add one count"><strong>TAP TO COUNT</strong><span>Touch once for each dhikr</span></button>
+<div class="controls">
+  <button class="control" id="undo">↶ Undo</button>
+  <button class="control" id="reset">↻ Reset count</button>
+</div>
+<div class="footer">Your count is saved on this device.</div>
+</main>
+<script>
+const dhikr={
+ subhan:{arabic:"سُبْحَانَ اللَّهِ",trans:"Glory be to Allah"},
+ hamd:{arabic:"الْحَمْدُ لِلَّهِ",trans:"All praise is for Allah"},
+ akbar:{arabic:"اللَّهُ أَكْبَرُ",trans:"Allah is the Greatest"},
+ istighfar:{arabic:"أَسْتَغْفِرُ اللَّهَ",trans:"I seek Allah's forgiveness"}
+};
+let state={key:"subhan",target:33,counts:{subhan:0,hamd:0,akbar:0,istighfar:0}};
+try{const saved=JSON.parse(localStorage.getItem("myTasbihState"));if(saved&&saved.counts)state={...state,...saved,counts:{...state.counts,...saved.counts}}}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem("myTasbihState",JSON.stringify(state))}
+function render(){
+ const d=dhikr[state.key],n=state.counts[state.key]||0;
+ $("arabic").textContent=d.arabic;$("trans").textContent=d.trans;$("count").textContent=n.toLocaleString();
+ $("targetLabel").textContent=`Target: ${state.target.toLocaleString()}${n>=state.target?" · Target reached!":""}`;
+ $("bar").style.width=Math.min(100,n/state.target*100)+"%";
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.key===state.key));
+ document.querySelectorAll(".targetbtn").forEach(b=>b.classList.toggle("active",Number(b.dataset.target)===state.target));
+ save();
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{state.key=b.dataset.key;render()}));
+document.querySelectorAll(".targetbtn").forEach(b=>b.addEventListener("click",()=>{state.target=Number(b.dataset.target);render()}));
+$("tap").addEventListener("click",()=>{state.counts[state.key]=(state.counts[state.key]||0)+1;render();if(navigator.vibrate)navigator.vibrate(15)});
+$("undo").addEventListener("click",()=>{state.counts[state.key]=Math.max(0,(state.counts[state.key]||0)-1);render()});
+$("reset").addEventListener("click",()=>{if(confirm("Reset this dhikr count to zero?")){state.counts[state.key]=0;render()}});
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>
