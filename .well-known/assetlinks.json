@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "dev.workers.adanjarson.somala.twa",
+    "sha256_cert_fingerprints": [
+      "E7:A1:56:34:09:5E:C9:75:AB:05:91:31:CC:50:1F:B0:9E:46:2A:A6:A2:B4:F2:C1:0B:C6:DD:12:2A:EE:A5:E7"
+    ]
+  }
+}]
