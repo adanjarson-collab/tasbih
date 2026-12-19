@@ -74,7 +74,27 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{sta
 document.querySelectorAll(".targetbtn").forEach(b=>b.addEventListener("click",()=>{state.target=Number(b.dataset.target);render()}));
 $("tap").addEventListener("click",()=>{state.counts[state.key]=(state.counts[state.key]||0)+1;render();if(navigator.vibrate)navigator.vibrate(15)});
 $("undo").addEventListener("click",()=>{state.counts[state.key]=Math.max(0,(state.counts[state.key]||0)-1);render()});
-$("reset").addEventListener("click",()=>{if(confirm("Reset this dhikr count to zero?")){state.counts[state.key]=0;render()}});
+const resetDialog=document.createElement("div");
+resetDialog.innerHTML=`
+<div style="position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:24px;z-index:9999">
+<div style="background:#142e26;border:1px solid #d9bd78;border-radius:20px;padding:24px;width:100%;max-width:360px;text-align:center">
+<h3 style="color:#d9bd78;margin-top:0">Reset count?</h3>
+<p style="color:#f6f4eb">Reset this dhikr count to zero?</p>
+<div style="display:flex;gap:10px">
+<button id="cancelReset" style="flex:1;padding:12px;border-radius:12px;background:#18372c;color:white;border:1px solid #426453">Cancel</button>
+<button id="confirmReset" style="flex:1;padding:12px;border-radius:12px;background:#d9bd78;color:#102b24;border:0;font-weight:bold">Reset</button>
+</div>
+</div>
+</div>`;
+document.body.appendChild(resetDialog);
+resetDialog.style.display="none";
+$("reset").addEventListener("click",()=>resetDialog.style.display="block");
+$("cancelReset").addEventListener("click",()=>resetDialog.style.display="none");
+$("confirmReset").addEventListener("click",()=>{
+state.counts[state.key]=0;
+render();
+resetDialog.style.display="none";
+});
 render();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
