@@ -20,7 +20,45 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control,.targetbtn{border:1px solid #426453;background:#18372c;color:var(--white);border-radius:14px;padding:13px;font-size:14px}.control:active,.targetbtn:active{background:#315b46}.targets{display:flex;gap:8px}.targetbtn{flex:1;padding:10px 4px;font-size:13px}.targetbtn.active{border-color:var(--gold);color:var(--gold)}
 .footer{text-align:center;color:#90a99a;font-size:11px;padding-bottom:8px}
 @media(min-height:800px){main{justify-content:center}}
-</style>
+.install-prompt{
+  background:linear-gradient(145deg,#19372d,#11271f);
+  border:1px solid #d9bd78;
+  border-radius:18px;
+  padding:18px;
+  text-align:center;
+}
+.install-prompt[hidden]{display:none}
+.install-title{
+  color:#d9bd78;
+  font-size:17px;
+  font-weight:600;
+}
+.install-prompt p{
+  color:#b7c5bc;
+  font-size:13px;
+  margin:8px 0 14px;
+}
+.install-actions{
+  display:flex;
+  gap:10px;
+}
+.install-button,.install-later{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  font-size:14px;
+}
+.install-button{
+  background:#d9bd78;
+  color:#102b24;
+  border:0;
+  font-weight:bold;
+}
+.install-later{
+  background:#18372c;
+  color:#f6f4eb;
+  border:1px solid #426453;
+      }</style>
 </head>
 <body>
 <main>
@@ -48,7 +86,15 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
   <button class="control" id="undo">↶ Undo</button>
   <button class="control" id="reset">↻ Reset count</button>
 </div>
-<div class="footer">Your count is saved on this device.</div>
+<section id="installPrompt" class="install-prompt" hidden>
+  <div class="install-title">Install My Tasbih</div>
+  <p>Add My Tasbih to your home screen for quick access.</p>
+  <div class="install-actions">
+    <button class="install-button" id="installApp" type="button">Install app</button>
+    <button class="install-later" id="dismissInstall" type="button">Not now</button>
+  </div>
+</section>
+  <div class="footer">Your count is saved on this device.</div>
 </main>
 <script>
 const dhikr={
@@ -96,6 +142,37 @@ render();
 resetDialog.style.display="none";
 });
 render();
+let deferredInstallPrompt;
+const installPrompt=$("installPrompt");
+const installApp=$("installApp");
+const dismissInstall=$("dismissInstall");
+
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+
+  if(localStorage.getItem("myTasbihInstallDismissed")!=="yes"){
+    installPrompt.hidden=false;
+  }
+});
+
+installApp.addEventListener("click",async()=>{
+  if(!deferredInstallPrompt)return;
+
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  installPrompt.hidden=true;
+});
+
+dismissInstall.addEventListener("click",()=>{
+  installPrompt.hidden=true;
+  localStorage.setItem("myTasbihInstallDismissed","yes");
+});
+
+window.addEventListener("appinstalled",()=>{
+  installPrompt.hidden=true;
+});
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 </body></html>
