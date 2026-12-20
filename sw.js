@@ -1,4 +1,4 @@
-const CACHE = 'my-tasbih-v5';
+const CACHE = 'my-tasbih-v6';
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll([
