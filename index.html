@@ -92,7 +92,64 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
   background:#18372c;
   color:#f6f4eb;
   border:1px solid #426453;
-      }</style>
+}
+.reminder-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.58);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  z-index:1000;
+}
+.reminder-overlay[hidden]{
+  display:none;
+}
+.reminder-box{
+  width:min(100%,380px);
+  max-height:75vh;
+  overflow-y:auto;
+  background:linear-gradient(145deg,#214638,#17352b);
+  border:1px solid #c9a64b;
+  border-radius:20px;
+  padding:22px 20px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+  text-align:center;
+}
+.reminder-box h2{
+  color:#e0c477;
+  font-size:19px;
+  margin:0 0 10px;
+}
+.reminder-box h3{
+  color:#f6f4eb;
+  font-size:16px;
+  margin:0 0 14px;
+}
+.reminder-box p{
+  color:#f6f4eb;
+  font-size:13px;
+  line-height:1.5;
+  margin:0 0 12px;
+}
+.reminder-box .reminder-dua{
+  color:#e0c477;
+  font-weight:600;
+  margin-bottom:18px;
+}
+#closeReminder{
+  display:block;
+  width:96px;
+  margin:0 auto;
+  padding:9px 12px;
+  border:0;
+  border-radius:10px;
+  background:#c9a64b;
+  color:#102b24;
+  font-size:13px;
+  font-weight:600;
+  }}</style>
 </head>
 <body>
 <main>
@@ -288,5 +345,26 @@ window.addEventListener("appinstalled",()=>{
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script>
 <!-- Cloudflare Web Analytics -->
-<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1d72ade32dfb4565bfa8a1ba5b3b3b8c"}'></script>
-<!-- End Cloudflare Web Analytics --></body></html>
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "1d72ade32dfb4565bfa8a1ba5b3b3b8c"}'></script><div id="shareReminder" class="reminder-overlay" hidden>
+  <div class="reminder-box">
+    <h2>A Small Reminder</h2>
+    <h3>Share the goodness of Dhikr</h3>
+    <p>Alhamdulillah for the blessing of remembering Allah.</p>
+    <p>Share My Tasbih with your family, friends and relatives. Perhaps someone may remember Allah through your sharing, and you may share in the reward of their remembrance, by His permission.</p>
+    <p class="reminder-dua">May Allah accept our Dhikr, multiply our rewards and make us among those who remember Him often. Ameen.</p>
+    <button id="closeReminder">Got it</button>
+  </div>
+</div>
+<script>
+const shareReminder=document.getElementById("shareReminder");
+const closeReminder=document.getElementById("closeReminder");
+
+if(!localStorage.getItem("myTasbihShareReminderShown")){
+  shareReminder.hidden=false;
+}
+
+closeReminder.addEventListener("click",()=>{
+  shareReminder.hidden=true;
+  localStorage.setItem("myTasbihShareReminderShown","yes");
+});
+</script><!-- End Cloudflare Web Analytics --></body></html>
