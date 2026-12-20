@@ -118,7 +118,14 @@ function render(){
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{state.key=b.dataset.key;render()}));
 document.querySelectorAll(".targetbtn").forEach(b=>b.addEventListener("click",()=>{state.target=Number(b.dataset.target);render()}));
-$("tap").addEventListener("click",()=>{state.counts[state.key]=(state.counts[state.key]||0)+1;render();if(navigator.vibrate)navigator.vibrate(15)});
+$("tap").addEventListener("click",()=>{
+  state.counts[state.key]=(state.counts[state.key]||0)+1;
+  const count=state.counts[state.key];
+  render();
+  if(count%state.target===0 && navigator.vibrate){
+    navigator.vibrate(20);
+  }
+});
 $("undo").addEventListener("click",()=>{state.counts[state.key]=Math.max(0,(state.counts[state.key]||0)-1);render()});
 const resetDialog=document.createElement("div");
 resetDialog.innerHTML=`
