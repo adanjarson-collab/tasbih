@@ -228,7 +228,7 @@ $("tap").addEventListener("click",()=>{
   updateStreak();
 
   if(count%state.target===0 && navigator.vibrate){
-    navigator.vibrate(35);
+    navigator.vibrate(40);
   }
 });
 $("undo").addEventListener("click",()=>{state.counts[state.key]=Math.max(0,(state.counts[state.key]||0)-1);render()});
