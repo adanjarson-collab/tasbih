@@ -20,35 +20,40 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control,.targetbtn{border:1px solid #426453;background:#18372c;color:var(--white);border-radius:14px;padding:13px;font-size:14px}.control:active,.targetbtn:active{background:#315b46}.targets{display:flex;gap:8px}.targetbtn{flex:1;padding:10px 4px;font-size:13px}.targetbtn.active{border-color:var(--gold);color:var(--gold)}
 .footer{text-align:center;color:#90a99a;font-size:11px;padding-bottom:8px}
 .streak-card{
-  text-align:center;
-  padding:16px;
-}
-.streak-title{
-  color:var(--gold);
-  font-size:15px;
-  font-weight:600;
+  padding:14px 18px;
 }
 .streak-current{
   display:flex;
   align-items:center;
-  justify-content:center;
-  gap:8px;
-  margin:8px 0;
-  font-size:16px;
+  justify-content:space-between;
+  margin-bottom:10px;
 }
-.streak-current span:first-child{
-  font-size:32px;
-  font-weight:700;
+.streak-number{
+  font-size:21px;
+  font-weight:600;
   color:var(--gold);
 }
-.streak-best{
+.streak-label{
   color:var(--muted);
-  font-size:12px;
+  font-size:11px;
 }
-.streak-best strong{
-  color:var(--white);
+.streak-progress{
+  height:5px;
+  background:#294338;
+  border-radius:99px;
+  overflow:hidden;
 }
-  @media(min-height:800px){main{justify-content:center}}
+.streak-progress-bar{
+  height:100%;
+  width:0;
+  background:#3288d8;
+  border-radius:99px;
+  transition:width .3s;
+}
+.streak-milestone{
+  text-align:right;
+}
+@media(min-height:800px){main{justify-content:center}}
 .install-prompt{
   background:linear-gradient(145deg,#19372d,#11271f);
   border:1px solid #d9bd78;
@@ -120,13 +125,18 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
   <button class="control" id="reset">↻ Reset count</button>
 </div>
 <section class="card streak-card">
-  <div class="streak-title">Daily Streak</div>
   <div class="streak-current">
-    <span id="currentStreak">0</span>
-    <span>🔥 days</span>
+    <div>
+      <span class="streak-number" id="currentStreak">0 d</span>
+      <div class="streak-label">Current streak</div>
+    </div>
+    <div class="streak-milestone">
+      <span class="streak-number" id="nextMilestone">7 d</span>
+      <div class="streak-label">Next milestone</div>
+    </div>
   </div>
-  <div class="streak-best">
-    Longest streak: <strong id="longestStreak">0 days</strong>
+  <div class="streak-progress">
+    <div class="streak-progress-bar" id="streakProgressBar"></div>
   </div>
 </section>
   <section id="installPrompt" class="install-prompt" hidden>
@@ -192,8 +202,11 @@ function updateStreak(){
 }
 
 function renderStreak(){
-  $("currentStreak").textContent=streakData.current;
-  $("longestStreak").textContent=streakData.longest+" days";
+  const current=streakData.current;
+  const nextMilestone=Math.max(7,Math.ceil(current/7)*7);
+  $("currentStreak").textContent=current+" d";
+  $("nextMilestone").textContent=nextMilestone+" d";
+  $("streakProgressBar").style.width=Math.min(100,(current/nextMilestone)*100)+"%";
 }
 
 renderStreak();
