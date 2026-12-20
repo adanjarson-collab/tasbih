@@ -62,7 +62,11 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
 </head>
 <body>
 <main>
-<header><h1>My Tasbih</h1><div class="sub">A quiet moment of remembrance</div></header>
+<header>
+  <h1>My Tasbih</h1>
+  <div class="sub">Assalamu Alaikum</div>
+  <div class="sub">A quiet moment of remembrance</div>
+</header>
 <section class="card">
   <div class="tabs" id="dhikrTabs">
     <button class="tab active" data-key="subhan">SubhanAllah</button>
@@ -123,7 +127,7 @@ $("tap").addEventListener("click",()=>{
   const count=state.counts[state.key];
   render();
   if(count%state.target===0 && navigator.vibrate){
-    navigator.vibrate(20);
+    navigator.vibrate(35);
   }
 });
 $("undo").addEventListener("click",()=>{state.counts[state.key]=Math.max(0,(state.counts[state.key]||0)-1);render()});
