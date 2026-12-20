@@ -19,7 +19,36 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
 .tap{width:100%;height:168px;border:2px solid #d9bd78;border-radius:50%;background:radial-gradient(circle at 35% 25%,#37694f,#173a2d 68%);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 10px 30px #0005;touch-action:manipulation}.tap:active{transform:scale(.98);background:#416e53}.tap strong{font-size:20px;letter-spacing:1px}.tap span{font-size:12px;color:#d9e6dc}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control,.targetbtn{border:1px solid #426453;background:#18372c;color:var(--white);border-radius:14px;padding:13px;font-size:14px}.control:active,.targetbtn:active{background:#315b46}.targets{display:flex;gap:8px}.targetbtn{flex:1;padding:10px 4px;font-size:13px}.targetbtn.active{border-color:var(--gold);color:var(--gold)}
 .footer{text-align:center;color:#90a99a;font-size:11px;padding-bottom:8px}
-@media(min-height:800px){main{justify-content:center}}
+.streak-card{
+  text-align:center;
+  padding:16px;
+}
+.streak-title{
+  color:var(--gold);
+  font-size:15px;
+  font-weight:600;
+}
+.streak-current{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:8px 0;
+  font-size:16px;
+}
+.streak-current span:first-child{
+  font-size:32px;
+  font-weight:700;
+  color:var(--gold);
+}
+.streak-best{
+  color:var(--muted);
+  font-size:12px;
+}
+.streak-best strong{
+  color:var(--white);
+}
+  @media(min-height:800px){main{justify-content:center}}
 .install-prompt{
   background:linear-gradient(145deg,#19372d,#11271f);
   border:1px solid #d9bd78;
@@ -90,7 +119,17 @@ header{text-align:center;padding-top:24px}h1{font-size:27px;letter-spacing:.4px;
   <button class="control" id="undo">↶ Undo</button>
   <button class="control" id="reset">↻ Reset count</button>
 </div>
-<section id="installPrompt" class="install-prompt" hidden>
+<section class="card streak-card">
+  <div class="streak-title">Daily Streak</div>
+  <div class="streak-current">
+    <span id="currentStreak">0</span>
+    <span>🔥 days</span>
+  </div>
+  <div class="streak-best">
+    Longest streak: <strong id="longestStreak">0 days</strong>
+  </div>
+</section>
+  <section id="installPrompt" class="install-prompt" hidden>
   <div class="install-title">Install My Tasbih</div>
   <p>Add My Tasbih to your home screen for quick access.</p>
   <div class="install-actions">
@@ -111,7 +150,54 @@ let state={key:"subhan",target:33,counts:{subhan:0,hamd:0,akbar:0,istighfar:0}};
 try{const saved=JSON.parse(localStorage.getItem("myTasbihState"));if(saved&&saved.counts)state={...state,...saved,counts:{...state.counts,...saved.counts}}}catch(e){}
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem("myTasbihState",JSON.stringify(state))}
-function render(){
+let streakData={lastDate:null,current:0,longest:0};
+
+try{
+  const savedStreak=JSON.parse(localStorage.getItem("myTasbihStreak"));
+  if(savedStreak) streakData={...streakData,...savedStreak};
+}catch(e){}
+
+function updateStreak(){
+  const today=new Date();
+  const date=[
+    today.getFullYear(),
+    String(today.getMonth()+1).padStart(2,"0"),
+    String(today.getDate()).padStart(2,"0")
+  ].join("-");
+
+  if(streakData.lastDate===date)return;
+
+  const yesterday=new Date(today);
+  yesterday.setDate(yesterday.getDate()-1);
+
+  const yesterdayDate=[
+    yesterday.getFullYear(),
+    String(yesterday.getMonth()+1).padStart(2,"0"),
+    String(yesterday.getDate()).padStart(2,"0")
+  ].join("-");
+
+  streakData.current=
+    streakData.lastDate===yesterdayDate
+      ? streakData.current+1
+      : 1;
+
+  streakData.lastDate=date;
+  streakData.longest=Math.max(
+    streakData.longest,
+    streakData.current
+  );
+
+  localStorage.setItem("myTasbihStreak",JSON.stringify(streakData));
+  renderStreak();
+}
+
+function renderStreak(){
+  $("currentStreak").textContent=streakData.current;
+  $("longestStreak").textContent=streakData.longest+" days";
+}
+
+renderStreak();
+  function render(){
  const d=dhikr[state.key],n=state.counts[state.key]||0;
  $("arabic").textContent=d.arabic;$("trans").textContent=d.trans;$("count").textContent=n.toLocaleString();
  $("targetLabel").textContent=`Target: ${state.target.toLocaleString()}${n>=state.target?" · Target reached!":""}`;
@@ -126,6 +212,8 @@ $("tap").addEventListener("click",()=>{
   state.counts[state.key]=(state.counts[state.key]||0)+1;
   const count=state.counts[state.key];
   render();
+  updateStreak();
+
   if(count%state.target===0 && navigator.vibrate){
     navigator.vibrate(35);
   }
